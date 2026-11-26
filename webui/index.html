@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lazer Hitsound ASIO</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="/favicon.svg" alt="" width="30" height="30">
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">Lazer Hitsound ASIO</div>
+          <div class="brand-sub">
+            <span class="mono" id="app-version">v1.2.1</span>
+            <span class="dot-sep">·</span>
+            <span data-i18n="brand.subtitle">Standalone</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-orientation="vertical">
+        <button class="nav-item active" data-view="overview" role="tab" aria-selected="true">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span class="nav-label" data-i18n="nav.overview">Overview</span>
+          <span class="nav-dot" id="nav-dot-overview"></span>
+        </button>
+
+        <button class="nav-item" data-view="audio" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          <span class="nav-label" data-i18n="nav.audio">Audio &amp; ASIO</span>
+          <span class="nav-dot warn hidden" id="nav-dot-audio"></span>
+        </button>
+
+        <button class="nav-item" data-view="test" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span class="nav-label" data-i18n="nav.test">Device Test</span>
+        </button>
+
+        <button class="nav-item" data-view="contract" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="nav-label" data-i18n="nav.contract">Audio Contract</span>
+          <span class="nav-badge hidden" id="nav-badge-contract"></span>
+        </button>
+
+        <button class="nav-item" data-view="logs" role="tab" aria-selected="false">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span class="nav-label" data-i18n="nav.logs">Logs &amp; Diagnostics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-card" id="sidebar-watcher-card">
+          <div class="status-row">
+            <span class="pulse-dot idle" id="sidebar-status-dot"></span>
+            <span class="status-text" id="sidebar-status-text" data-i18n="state.idle">Idle</span>
+          </div>
+          <div class="status-sub mono" id="sidebar-status-sub">osu!.exe</div>
+        </div>
+
+        <div class="sidebar-tools">
+          <div class="select-wrap" title="Language">
+            <svg class="icon sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <select id="language-select" aria-label="Language">
+              <option value="zh-CN">简体中文</option>
+              <option value="zh-TW">繁體中文</option>
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+            </select>
+          </div>
+          <button class="icon-btn" id="btn-theme" type="button" aria-label="Toggle theme" title="Toggle theme">
+            <svg class="icon sm icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon sm icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button class="icon-btn danger-hover" id="btn-shutdown" type="button" aria-label="Exit client" title="Exit">
+            <svg class="icon sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <!-- Top Sticky Command Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title" data-i18n="nav.overview">Overview</h1>
+          <span class="pill subtle mono" id="sse-pill">
+            <span class="mini-dot" id="sse-dot"></span>
+            <span id="sse-label">Live</span>
+          </span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="quick-vol" title="Live ASIO Output Volume (updates ~0.5s)">
+            <button class="icon-btn sm" id="quick-mute-btn" type="button" aria-label="Mute">
+              <svg class="icon sm" id="quick-vol-icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <input type="range" id="quick-vol-slider" class="slider compact" min="0" max="100" step="1" value="50" aria-label="ASIO Volume">
+            <span class="quick-vol-val mono" id="quick-vol-val">50%</span>
+            <span class="sync-badge" id="vol-sync-badge" aria-live="polite"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace -->
+      <main class="workspace">
+        <!-- Contextual Global Alerts -->
+        <div id="alert-first-run" class="callout info hidden">
+          <div class="callout-icon">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div class="callout-body">
+            <div class="callout-title" data-i18n="alert.firstRunTitle">First-time setup recommended</div>
+            <div class="callout-desc" data-i18n="alert.firstRunDesc">Driver ID 0 is only an initial placeholder. Select and verify your own ASIO audio interface before starting.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" data-goto="audio" data-i18n="alert.configureNow">Configure ASIO</button>
+        </div>
+
+        <div id="alert-config-invalid" class="callout danger hidden">
+          <div class="callout-icon">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="callout-body">
+            <div class="callout-title" data-i18n="alert.configInvalidTitle">Configuration file needs attention</div>
+            <div class="callout-desc mono" id="alert-config-invalid-msg"></div>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" data-goto="audio" data-i18n="alert.fixConfig">Review Config</button>
+        </div>
+
+        <div id="alert-external-watcher" class="callout warn hidden">
+          <div class="callout-icon">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="callout-body">
+            <div class="callout-title" data-i18n="alert.externalWatcherTitle">External CLI watcher detected</div>
+            <div class="callout-desc" data-i18n="alert.externalWatcherDesc">Another osu!asio_sound.exe window is currently holding the watcher lock. Close it before starting the watcher here; live volume adjustments still work.</div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <section class="view active" id="view-overview" role="tabpanel">
+          <div class="grid-hero">
+            <!-- Hero Watcher & Attachment Card -->
+            <div class="card hero-card">
+              <div class="card-header">
+                <div class="state-banner">
+                  <span class="pulse-ring idle" id="hero-pulse"></span>
+                  <div>
+                    <div class="state-title-row">
+                      <h2 class="card-title" id="hero-state-title" data-i18n="state.idle">Idle</h2>
+                      <span class="badge hidden" id="hero-contract-badge"></span>
+                    </div>
+                    <p class="card-desc" id="hero-state-desc" data-i18n="overview.idleDesc">Ready to watch for osu!lazer. Never starts, copies, or modifies your game client.</p>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-lg" id="btn-watcher-toggle" type="button">
+                  <svg class="icon sm" id="btn-watcher-icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  <span id="btn-watcher-label" data-i18n="overview.startWatch">Start Watching</span>
+                </button>
+              </div>
+
+              <!-- Active Session Details (shown when attached or has device info) -->
+              <div class="session-strip hidden" id="session-strip">
+                <div class="session-item">
+                  <span class="meta-label" data-i18n="overview.attachedPid">Attached PID</span>
+                  <span class="meta-val mono" id="sess-pid">—</span>
+                </div>
+                <div class="session-item">
+                  <span class="meta-label" data-i18n="overview.contractMode">Session Mode</span>
+                  <span class="meta-val" id="sess-mode">—</span>
+                </div>
+                <div class="session-item span-2">
+                  <span class="meta-label" data-i18n="overview.activeDevice">Active ASIO Output</span>
+                  <span class="meta-val mono" id="sess-device">—</span>
+                </div>
+                <div class="session-item span-2 hidden" id="sess-buf-wrap">
+                  <span class="meta-label" data-i18n="overview.bufferNote">Software Buffer</span>
+                  <span class="meta-val mono muted-text" id="sess-buffer">—</span>
+                </div>
+              </div>
+
+              <!-- Target Process & Controls -->
+              <div class="watcher-controls">
+                <div class="field-inline">
+                  <label class="field-label" for="target-process-input" data-i18n="overview.targetExe">Target Process</label>
+                  <div class="input-group">
+                    <input type="text" id="target-process-input" class="input mono" value="osu!" placeholder="osu!" spellcheck="false" autocomplete="off">
+                    <span class="input-suffix mono">.exe</span>
+                    <button class="btn btn-outline btn-sm" id="btn-scan-procs" type="button" data-i18n="overview.scanProcs">Scan</button>
+                  </div>
+                </div>
+                <label class="switch-row compact" for="opt-diagnostics">
+                  <span class="switch-label-text" data-i18n="overview.extDiag">Session QPC Diagnostics</span>
+                  <input type="checkbox" id="opt-diagnostics" class="switch-input">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+
+              <!-- Candidate Process List -->
+              <div class="process-box" id="process-box">
+                <div class="process-box-head">
+                  <span class="meta-label" data-i18n="overview.detectedClients">Detected Matching Processes</span>
+                  <span class="mono muted-text sm" id="proc-count">0</span>
+                </div>
+                <div class="process-list" id="process-list">
+                  <div class="empty-inline" data-i18n="overview.noMatchingProc">No running osu!.exe process detected. Launch osu!lazer normally.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Master ASIO Volume Deck -->
+            <div class="card volume-deck">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title" data-i18n="volume.title">ASIO Hitsound Volume</h2>
+                  <p class="card-desc" data-i18n="volume.subtitle">Independent FMOD output bus · Live hot-reload (~0.5s)</p>
+                </div>
+                <span class="badge emerald" data-i18n="badge.live">Live</span>
+              </div>
+
+              <div class="vol-readout-row">
+                <div class="vol-big mono" id="deck-vol-val">50<span class="vol-unit">%</span></div>
+                <button class="btn btn-outline btn-sm" id="deck-mute-btn" type="button">
+                  <svg class="icon sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                  <span id="deck-mute-label" data-i18n="volume.mute">Mute</span>
+                </button>
+              </div>
+
+              <div class="fader-wrap">
+                <input type="range" id="deck-vol-slider" class="slider studio" min="0" max="100" step="1" value="50" aria-label="Master ASIO Output Volume">
+                <div class="fader-ticks mono">
+                  <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+                </div>
+              </div>
+
+              <div class="chip-row" id="vol-presets">
+                <button type="button" class="chip" data-vol="0">0%</button>
+                <button type="button" class="chip" data-vol="25">25%</button>
+                <button type="button" class="chip" data-vol="50">50%</button>
+                <button type="button" class="chip" data-vol="75">75%</button>
+                <button type="button" class="chip" data-vol="100">100%</button>
+              </div>
+
+              <div class="info-note">
+                <svg class="icon xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span data-i18n="volume.hint">On reviewed builds, in-game Hitsound at 0% still plays ASIO hitsounds while BGM and UI stay native. Setting 0% here mutes ASIO.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Telemetry KPIs -->
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label" data-i18n="tele.playback">PLAY / Voices Started</span>
+                <span class="kpi-pill mono" id="kpi-rate-badge">0/s</span>
+              </div>
+              <div class="kpi-value mono"><span id="kpi-play">0</span> <span class="kpi-slash">/</span> <span id="kpi-started">0</span></div>
+              <svg class="sparkline" id="play-sparkline" viewBox="0 0 180 34" preserveAspectRatio="none" aria-hidden="true">
+                <path class="spark-area" id="spark-area" d=""></path>
+                <path class="spark-line" id="spark-line" d=""></path>
+              </svg>
+              <div class="kpi-foot">
+                <span><span data-i18n="tele.finished">Finished</span>: <strong class="mono" id="kpi-finished">0</strong></span>
+                <span title="Expected guard counter for late events after natural completion; not lost hits"><span data-i18n="tele.stale">Stale Guard</span>: <strong class="mono" id="kpi-stale">0</strong></span>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label" data-i18n="tele.samples">Samples &amp; Queue</span>
+                <span class="kpi-pill mono" id="kpi-queue-pct">0 / 8192</span>
+              </div>
+              <div class="kpi-value mono" id="kpi-samples">0</div>
+              <div class="progress-bar"><div class="progress-fill" id="kpi-queue-bar" style="width:0%"></div></div>
+              <div class="kpi-foot">
+                <span><span data-i18n="tele.missing">Missing</span>: <strong class="mono" id="kpi-missing">0</strong></span>
+                <span><span data-i18n="tele.queueDepth">Queue</span>: <strong class="mono" id="kpi-queue">0</strong></span>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label" data-i18n="tele.lease">Lease &amp; Recovery</span>
+                <span class="badge subtle" id="kpi-lease-badge" data-i18n="tele.inactive">Inactive</span>
+              </div>
+              <div class="kpi-value mono" id="kpi-recovery-state">—</div>
+              <div class="kpi-meta-grid mono">
+                <div><span class="muted-text">Epoch</span> <strong id="kpi-epoch">0</strong></div>
+                <div><span class="muted-text" data-i18n="tele.recoveries">Recoveries</span> <strong id="kpi-recoveries">0</strong></div>
+              </div>
+              <div class="kpi-foot">
+                <span class="mono truncate" id="kpi-recovery-cause">—</span>
+              </div>
+            </div>
+
+            <div class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label" data-i18n="tele.timing">Queue Latency &amp; Locks</span>
+                <span class="badge subtle" id="kpi-diag-badge">Debug Off</span>
+              </div>
+              <div class="kpi-value mono sm-val" id="kpi-qlat">p50 — · p95 —</div>
+              <div class="kpi-meta-grid mono">
+                <div><span class="muted-text">Wait</span> <strong id="kpi-lock-wait">0 µs</strong></div>
+                <div><span class="muted-text">Hold</span> <strong id="kpi-lock-hold">0 µs</strong></div>
+              </div>
+              <div class="kpi-foot mono">
+                <span id="kpi-native-max">Native max: 0 µs (none)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Activity Feed -->
+          <div class="card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title" data-i18n="overview.liveFeed">Live Session Activity</h3>
+                <p class="card-desc" data-i18n="overview.liveFeedDesc">Real-time output from standalone watcher and ASIO backend.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" type="button" data-goto="logs" data-i18n="overview.openLogs">Open Log Inspector →</button>
+            </div>
+            <div class="terminal compact" id="overview-feed">
+              <div class="term-empty" data-i18n="overview.feedEmpty">No session events yet. Click Start Watching and launch osu!lazer.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: AUDIO & ASIO CONFIG ==================== -->
+        <section class="view" id="view-audio" role="tabpanel">
+          <div class="card">
+            <div class="card-header compact">
+              <div>
+                <h2 class="card-title" data-i18n="audio.driversTitle">ASIO Audio Interfaces</h2>
+                <p class="card-desc" data-i18n="audio.driversDesc">Safe enumeration via FMOD — listing never initializes or opens hardware. Output is stereo L/R.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-refresh-drivers" type="button">
+                <svg class="icon sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span data-i18n="common.refresh">Refresh</span>
+              </button>
+            </div>
+            <div class="driver-grid" id="driver-grid">
+              <div class="empty-state" data-i18n="audio.loadingDrivers">Enumerating ASIO drivers...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header compact">
+              <div>
+                <h2 class="card-title" data-i18n="audio.paramsTitle">Audio &amp; Bridge Parameters</h2>
+                <p class="card-desc" data-i18n="audio.paramsDesc">Saved atomically to config.ini in canonical 6-field ASCII format.</p>
+              </div>
+              <span class="badge subtle mono" id="cfg-configured-badge">—</span>
+            </div>
+
+            <div class="form-grid">
+              <!-- Buffer Size -->
+              <div class="form-field">
+                <div class="field-top">
+                  <label class="field-label" for="cfg-buffer" data-i18n="audio.buffer">Buffer Size (samples)</label>
+                  <span class="badge amber subtle" data-i18n="badge.restart">Restart Game</span>
+                </div>
+                <div class="input-row">
+                  <input type="number" id="cfg-buffer" class="input mono" min="1" max="8192" value="16">
+                  <span class="calc-pill mono" id="cfg-buffer-ms">0.6667 ms</span>
+                </div>
+                <div class="chip-row sm" data-target="cfg-buffer">
+                  <button type="button" class="chip" data-val="16">16</button>
+                  <button type="button" class="chip" data-val="32">32</button>
+                  <button type="button" class="chip" data-val="64">64</button>
+                  <button type="button" class="chip" data-val="128">128</button>
+                  <button type="button" class="chip" data-val="256">256</button>
+                  <button type="button" class="chip" data-val="512">512</button>
+                </div>
+                <div class="field-hint" data-i18n="audio.bufferHint">Range 1–8192. Shown duration is software DSP buffer (2× blocks), not measured end-to-end latency.</div>
+              </div>
+
+              <!-- Sample Rate -->
+              <div class="form-field">
+                <div class="field-top">
+                  <label class="field-label" for="cfg-rate" data-i18n="audio.rate">Sample Rate (Hz)</label>
+                  <span class="badge amber subtle" data-i18n="badge.restart">Restart Game</span>
+                </div>
+                <input type="number" id="cfg-rate" class="input mono" min="0" max="768000" value="48000">
+                <div class="chip-row sm" data-target="cfg-rate">
+                  <button type="button" class="chip" data-val="0" data-i18n="audio.driverDefault">0 (Default)</button>
+                  <button type="button" class="chip" data-val="44100">44100</button>
+                  <button type="button" class="chip" data-val="48000">48000</button>
+                  <button type="button" class="chip" data-val="88200">88200</button>
+                  <button type="button" class="chip" data-val="96000">96000</button>
+                  <button type="button" class="chip" data-val="192000">192000</button>
+                </div>
+                <div class="field-hint" data-i18n="audio.rateHint">0 resolves the driver's default rate on verification/startup, or specify 8000–768000 Hz.</div>
+              </div>
+
+              <!-- Output Volume -->
+              <div class="form-field">
+                <div class="field-top">
+                  <label class="field-label" for="cfg-volume" data-i18n="audio.volume">Output Volume (%)</label>
+                  <span class="badge emerald subtle" data-i18n="badge.liveHot">Live (~0.5s)</span>
+                </div>
+                <div class="input-row">
+                  <input type="range" id="cfg-volume-range" class="slider" min="0" max="100" value="50">
+                  <input type="number" id="cfg-volume" class="input mono w-short" min="0" max="100" value="50">
+                </div>
+                <div class="field-hint" data-i18n="audio.volumeHint">0 mutes ASIO output. 100 applies full beatmap/sample gain.</div>
+              </div>
+
+              <!-- Debug Log -->
+              <div class="form-field">
+                <div class="field-top">
+                  <label class="field-label" for="cfg-debug" data-i18n="audio.debug">Debug Log</label>
+                  <span class="badge sky subtle" data-i18n="badge.debugScope">Backend Live</span>
+                </div>
+                <label class="switch-card" for="cfg-debug">
+                  <div>
+                    <div class="switch-card-title" data-i18n="audio.debugToggleTitle">Enable 5-second telemetry &amp; lock diagnostics</div>
+                    <div class="switch-card-desc" data-i18n="audio.debugToggleDesc">Records queue latency (p50/p95/max), recovery cause, and stateLock maxima.</div>
+                  </div>
+                  <input type="checkbox" id="cfg-debug" class="switch-input">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Contract Mode Radio Cards -->
+            <div class="form-field mt-md">
+              <div class="field-top">
+                <span class="field-label" data-i18n="audio.contractMode">Contract Mode</span>
+                <span class="badge amber subtle" data-i18n="badge.restart">Restart Game</span>
+              </div>
+              <div class="radio-cards">
+                <label class="radio-card" id="rc-adaptive">
+                  <input type="radio" name="cfg-contract" value="1" checked>
+                  <div class="rc-head">
+                    <span class="rc-title" data-i18n="contract.adaptiveTitle">1 · Adaptive (Default)</span>
+                    <span class="badge emerald subtle" data-i18n="badge.recommended">Recommended</span>
+                  </div>
+                  <p class="rc-desc" data-i18n="contract.adaptiveDesc">Requires Tier 1 structure and Tier 2 critical semantics. Tolerates bounded peripheral/NOP IL drift on newer clients ([Compat/Adaptive]).</p>
+                </label>
+
+                <label class="radio-card" id="rc-strict">
+                  <input type="radio" name="cfg-contract" value="0">
+                  <div class="rc-head">
+                    <span class="rc-title" data-i18n="contract.strictTitle">0 · Strict</span>
+                    <span class="badge subtle" data-i18n="badge.exactPair">Exact Pair Only</span>
+                  </div>
+                  <p class="rc-desc" data-i18n="contract.strictDesc">Additionally requires Tier 3 exact reviewed Game/Framework implementation hashes ([Verified Contract]). Rejects any unreviewed hash drift.</p>
+                </label>
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="save-bar">
+              <div class="save-bar-left">
+                <span class="badge subtle hidden" id="cfg-diff-live"></span>
+                <span class="badge amber hidden" id="cfg-diff-restart"></span>
+              </div>
+              <div class="save-bar-actions">
+                <button class="btn btn-ghost" id="btn-cfg-defaults" type="button" data-i18n="audio.resetDefaults">Reset Defaults</button>
+                <button class="btn btn-outline" id="btn-cfg-save-direct" type="button" data-i18n="audio.saveDirect">Save Directly</button>
+                <button class="btn btn-primary" id="btn-cfg-verify-save" type="button" data-i18n="audio.verifySave">Verify Device &amp; Save</button>
+              </div>
+            </div>
+
+            <!-- Raw INI Preview -->
+            <details class="ini-preview">
+              <summary data-i18n="audio.previewIni">Preview config.ini output</summary>
+              <pre class="code-block mono" id="cfg-ini-preview"></pre>
+            </details>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: DEVICE TEST ==================== -->
+        <section class="view" id="view-test" role="tabpanel">
+          <div class="callout warn">
+            <div class="callout-icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="callout-body">
+              <div class="callout-title" data-i18n="test.safetyTitle">Before testing hardware output</div>
+              <div class="callout-desc" data-i18n="test.safetyDesc">Close osu!lazer and other ASIO applications, and lower your headphone/speaker volume. Plays quiet 0.35s sine tones (440 Hz Left / 660 Hz Right) on Playback 1/2 without injecting or modifying the game.</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Hardware Stereo Test -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title" data-i18n="test.stereoTitle">Stereo L/R Hardware Test</h2>
+                  <p class="card-desc" data-i18n="test.stereoDesc">Matches AsioDeviceCheck.exe using the exact same FMOD ASIO runtime.</p>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="test-driver-select" data-i18n="test.selectDriver">Target ASIO Driver</label>
+                <select id="test-driver-select" class="input"></select>
+              </div>
+
+              <div class="stereo-stage">
+                <div class="speaker-box" id="spk-left">
+                  <div class="speaker-tag mono">L · Playback 1</div>
+                  <div class="speaker-freq mono">440 Hz</div>
+                  <div class="speaker-bars"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="speaker-box" id="spk-right">
+                  <div class="speaker-tag mono">R · Playback 2</div>
+                  <div class="speaker-freq mono">660 Hz</div>
+                  <div class="speaker-bars"><span></span><span></span><span></span><span></span></div>
+                </div>
+              </div>
+
+              <div class="btn-group">
+                <button class="btn btn-outline" id="btn-test-left" type="button" data-i18n="test.playLeft">Test Left (L)</button>
+                <button class="btn btn-outline" id="btn-test-right" type="button" data-i18n="test.playRight">Test Right (R)</button>
+                <button class="btn btn-primary" id="btn-test-both" type="button" data-i18n="test.playBoth">Play L → R Sequence</button>
+              </div>
+
+              <div class="test-result hidden" id="stereo-test-result"></div>
+
+              <div class="mt-md hidden" id="physical-channels-wrap">
+                <div class="meta-label mb-sm" data-i18n="test.physicalChannels">Physical ASIO Channels</div>
+                <div class="table-wrap">
+                  <table class="data-table mono">
+                    <thead>
+                      <tr><th>#</th><th data-i18n="test.channelName">Channel Name</th><th>FMOD Speaker</th></tr>
+                    </thead>
+                    <tbody id="physical-channels-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hardware-Free Self-Test -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title" data-i18n="test.selfTitle">Device-Free Software Self-Test</h2>
+                  <p class="card-desc" data-i18n="test.selfDesc">Validates PCM sine envelope and FMOD NOSOUND stereo matrix without opening any hardware device. Safe anytime.</p>
+                </div>
+                <span class="badge emerald subtle" data-i18n="test.noHardware">No Hardware</span>
+              </div>
+
+              <div class="self-test-metrics">
+                <div class="metric-row">
+                  <span class="muted-text" data-i18n="test.pcmCheck">PCM Envelope Check</span>
+                  <span class="mono" id="st-pcm">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="muted-text" data-i18n="test.peakAmp">Peak Amplitude</span>
+                  <span class="mono" id="st-peak">—</span>
+                </div>
+                <div class="metric-row">
+                  <span class="muted-text" data-i18n="test.nosoundMatrix">FMOD NOSOUND Matrix</span>
+                  <span class="mono" id="st-fmod">—</span>
+                </div>
+              </div>
+
+              <button class="btn btn-outline w-full mt-md" id="btn-run-selftest" type="button" data-i18n="test.runSelfTest">Run Software Self-Test</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: AUDIO CONTRACT ==================== -->
+        <section class="view" id="view-contract" role="tabpanel">
+          <div class="card">
+            <div class="card-header compact">
+              <div>
+                <h2 class="card-title" data-i18n="contract.verdictTitle">Three-Tier Audio Contract Policy</h2>
+                <p class="card-desc" data-i18n="contract.verdictDesc">Checked before any Harmony adapter is installed. Never modifies game files on disk.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-refresh-contract" type="button" data-i18n="common.refresh">Refresh</button>
+            </div>
+
+            <div class="tier-grid">
+              <div class="tier-card">
+                <div class="tier-tag mono">TIER 1</div>
+                <div class="tier-title" data-i18n="contract.tier1Title">Structure &amp; Signatures</div>
+                <div class="tier-stat mono" id="ct-tier1-count">81 rules</div>
+                <p class="tier-desc" data-i18n="contract.tier1Desc">Verifies target types, base classes, interfaces, method signatures, accessed fields, and enum literals including OsuSetting.HitsoundVolume = 121.</p>
+              </div>
+              <div class="tier-card">
+                <div class="tier-tag mono">TIER 2</div>
+                <div class="tier-title" data-i18n="contract.tier2Title">Critical Semantic Projection</div>
+                <div class="tier-stat mono" id="ct-tier2-count">41 anchors · Rev 2</div>
+                <p class="tier-desc" data-i18n="contract.tier2Desc">Checks resolved member operands, arithmetic, call/field order, branch targets, exception ranges, and ordinal-independent generated anchors.</p>
+              </div>
+              <div class="tier-card">
+                <div class="tier-tag mono">TIER 3</div>
+                <div class="tier-title" data-i18n="contract.tier3Title">Exact Reviewed Pairs</div>
+                <div class="tier-stat mono" id="ct-tier3-count">Exact IL Hash</div>
+                <p class="tier-desc" data-i18n="contract.tier3Desc">Matches normalized per-type implementation hashes against explicitly reviewed Game + Framework pairs. Required in Strict mode.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Reviewed Pairs Table -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h3 class="card-title" data-i18n="contract.reviewedTitle">Reviewed Reference Pairs</h3>
+                  <p class="card-desc" data-i18n="contract.reviewedDesc">Later builds with unchanged audio IL also match [Verified Contract].</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table mono">
+                  <thead>
+                    <tr>
+                      <th>Review ID</th>
+                      <th>osu.Game</th>
+                      <th>osu.Framework</th>
+                    </tr>
+                  </thead>
+                  <tbody id="contract-reviewed-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Latest Managed Contract Log -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h3 class="card-title" data-i18n="contract.latestLogTitle">Latest Managed Contract Report</h3>
+                  <p class="card-desc mono" id="ct-latest-file">—</p>
+                </div>
+                <span class="badge subtle" id="ct-latest-verdict">—</span>
+              </div>
+              <div class="contract-log-box" id="ct-latest-details">
+                <div class="empty-inline" data-i18n="contract.noManagedLog">No managed-*.log recorded yet. Attach to a game session to inspect Tier 1/2/3 results.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout info">
+            <div class="callout-icon">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="callout-body">
+              <div class="callout-title" data-i18n="contract.limitsTitle">Compatibility &amp; safety boundaries</div>
+              <div class="callout-desc" data-i18n="contract.limitsDesc">This tool injects a native hook and runtime Harmony adapters into the game process. It makes no account-safety guarantee. On exit, failure, or channel rejection, audio falls back to native output (silent if in-game Hitsound is 0%).</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: LOGS & DIAGNOSTICS ==================== -->
+        <section class="view" id="view-logs" role="tabpanel">
+          <div class="grid-2">
+            <!-- Diagnostic Switches -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title" data-i18n="diag.controlsTitle">Diagnostic Controls</h2>
+                  <p class="card-desc" data-i18n="diag.controlsDesc">Background async logging avoids serializing hit layers on the audio thread.</p>
+                </div>
+              </div>
+
+              <div class="stack-sm">
+                <label class="switch-card" for="diag-debug-switch">
+                  <div>
+                    <div class="switch-card-title" data-i18n="diag.debugTitle">Debug Log (config.ini)</div>
+                    <div class="switch-card-desc" data-i18n="diag.debugDesc">Periodic 5s stats, recovery diagnostics, lock wait/hold maxima, and QPC queue delay.</div>
+                  </div>
+                  <input type="checkbox" id="diag-debug-switch" class="switch-input">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+
+                <label class="switch-card" for="diag-trace-switch">
+                  <div>
+                    <div class="switch-card-title" data-i18n="diag.traceTitle">Per-Event Playback Trace (playback-trace.enabled)</div>
+                    <div class="switch-card-desc" data-i18n="diag.traceDesc">Creates marker file beside the tool. Opts into bounded per-event voice JSON traces on next attach (requires Debug Log = 1 for backend traces).</div>
+                  </div>
+                  <input type="checkbox" id="diag-trace-switch" class="switch-input">
+                  <span class="switch-track"><span class="switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Package Integrity & Paths -->
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title" data-i18n="diag.integrityTitle">Environment &amp; Package Integrity</h2>
+                  <p class="card-desc mono truncate" id="diag-root-path">—</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btn-open-logs-dir" type="button" data-i18n="diag.openFolder">Open Logs Folder</button>
+              </div>
+
+              <div class="integrity-grid mono" id="integrity-grid"></div>
+            </div>
+          </div>
+
+          <!-- Split-Pane Log Inspector -->
+          <div class="card log-inspector">
+            <div class="card-header compact">
+              <div>
+                <h2 class="card-title" data-i18n="diag.logViewerTitle">Log Inspector</h2>
+                <p class="card-desc" data-i18n="diag.logViewerDesc">Inspect attach stdout/stderr, managed contract logs, and hook diagnostics.</p>
+              </div>
+              <div class="btn-group sm">
+                <button class="btn btn-outline btn-sm" id="btn-refresh-logs" type="button" data-i18n="common.refresh">Refresh</button>
+                <button class="btn btn-outline btn-sm" id="btn-copy-log" type="button" data-i18n="diag.copyLog">Copy</button>
+                <button class="btn btn-outline btn-sm" id="btn-download-log" type="button" data-i18n="diag.downloadLog">Download</button>
+                <button class="btn btn-ghost btn-sm danger-text" id="btn-clear-logs" type="button" data-i18n="diag.clearLogs">Clear Logs</button>
+              </div>
+            </div>
+
+            <div class="log-split">
+              <div class="log-sidebar" id="log-file-list">
+                <div class="empty-inline" data-i18n="diag.noLogs">No log files found in logs/.</div>
+              </div>
+              <div class="log-main">
+                <div class="log-toolbar">
+                  <div class="chip-row sm" id="log-filter-chips">
+                    <button type="button" class="chip active" data-filter="all" data-i18n="diag.filterAll">All</button>
+                    <button type="button" class="chip" data-filter="contract" data-i18n="diag.filterContract">Contract</button>
+                    <button type="button" class="chip" data-filter="status" data-i18n="diag.filterStatus">Status</button>
+                    <button type="button" class="chip" data-filter="recovery" data-i18n="diag.filterRecovery">Recovery/Lock</button>
+                    <button type="button" class="chip" data-filter="error" data-i18n="diag.filterError">Errors</button>
+                  </div>
+                  <input type="search" id="log-search" class="input sm" placeholder="Filter text..." data-i18n-placeholder="diag.searchPlaceholder">
+                </div>
+                <div class="terminal tall" id="log-content">
+                  <div class="term-empty" data-i18n="diag.selectLog">Select a log file on the left to inspect its contents.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Radix Dialog Style) -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title">Confirm</h3>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modal-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+        <button class="btn btn-danger" id="modal-confirm" type="button" data-i18n="common.confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack (Sonner Style) -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

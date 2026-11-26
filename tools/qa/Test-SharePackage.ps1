@@ -763,6 +763,8 @@ foreach ($label in @('config.exe', 'player executable', 'audio backend', 'hook D
     $path = $required[$label]
     if ($path -and -not $nativeFiles.Contains($path)) { $null = $nativeFiles.Add($path) }
 }
+$webUiExePath = Find-PackageFile -Root $package -Candidates @('asio_webui.exe')
+if ($webUiExePath -and -not $nativeFiles.Contains($webUiExePath)) { $null = $nativeFiles.Add($webUiExePath) }
 if ($dumpbin) {
     foreach ($native in $nativeFiles) {
         $relative = Get-RelativePath -Root $package -FullPath $native

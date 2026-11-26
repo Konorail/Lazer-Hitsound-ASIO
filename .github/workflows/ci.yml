@@ -29,6 +29,9 @@ jobs:
       - name: Exercise Unicode paths and localized invalid config
         shell: powershell
         run: .\tools\qa\Test-PublicBoundaries.ps1
+      - name: Verify standalone WebUI client APIs and Unicode isolation
+        shell: powershell
+        run: .\tools\qa\Test-WebUI.ps1
       - name: Validate source archive export and preflight failures
         shell: powershell
         run: .\tools\qa\Test-Export.ps1

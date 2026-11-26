@@ -11,11 +11,10 @@ This fork is based on Mother-Ship's lazer adaptation and XTXTMTXTX's original pr
 ## 使用 / Quick start
 
 1. 从上面的 **Releases** 下载 ZIP 并完整解压；GitHub 的“Source code”压缩包是源码，不是可运行程序。
-2. 打开 `config.exe`，选择语言及自己的 ASIO 驱动，保存配置。
-3. 运行 `osu!asio_sound.exe`，保持等待窗口，再照常启动游戏。显示附加就绪后进入谱面。
-4. 之后可用 `Change-Language.cmd` 切换语言；请重新打开已有工具窗口。
+2. **现代独立客户端（推荐）**：直接运行 `asio_webui.exe`（或 `Start-WebUI.cmd`），零外部运行依赖、常驻系统托盘，自动以独立应用窗口（Edge/Chrome App 模式，回退默认浏览器）打开控制面板。可在界面内一站式完成 5 语言切换、ASIO 驱动枚举与静默校验、左右声道试听、独立监听附加、0.5 秒热更新 ASIO 音量、三层音频契约检查及日志诊断。
+3. **传统 CLI 入口（完全保留）**：打开 `config.exe` 选择语言及 ASIO 驱动并保存，再运行 `osu!asio_sound.exe` 保持等待窗口并照常启动游戏；可用 `Change-Language.cmd` 切换语言。
 
-Download the portable ZIP, extract the entire folder, and open `config.exe` to choose your language and ASIO driver. Run `osu!asio_sound.exe`, keep its window open, and launch the game normally. Wait for attachment readiness before entering a beatmap. Use `Change-Language.cmd` to choose another language later.
+Download the portable ZIP and extract the entire folder. For the standalone desktop WebUI client (zero external runtime dependencies, system tray + app-mode window), run `asio_webui.exe` (or `Start-WebUI.cmd`). All classic CLI entry points (`config.exe`, `osu!asio_sound.exe`, `Test-ASIO-Device.cmd`, `Change-Language.cmd`) remain fully compatible and share `config.ini`, `language.ini`, and `logs/`.
 
 Five languages are integrated into the same application: **简体中文 · 繁體中文 · English · Français · Español**.
 

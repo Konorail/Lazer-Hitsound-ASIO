@@ -28,7 +28,10 @@ if not exist "%MINHOOK_LIB%" (
 
 if not exist "%OUTPUT_DIR%" mkdir "%OUTPUT_DIR%"
 if not exist "%OUTPUT_DIR%\locales" mkdir "%OUTPUT_DIR%\locales"
+if not exist "%OUTPUT_DIR%\webui" mkdir "%OUTPUT_DIR%\webui"
 copy /Y locales\*.lang "%OUTPUT_DIR%\locales\" >nul
+if errorlevel 1 exit /b 1
+copy /Y webui\* "%OUTPUT_DIR%\webui\" >nul
 if errorlevel 1 exit /b 1
 
 cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /Brepro config.cpp /link /OUT:"%OUTPUT_DIR%\config.exe" /LIBPATH:"%FMOD_LIB_DIR%" fmod_vc.lib Advapi32.lib User32.lib
@@ -44,6 +47,9 @@ cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /Brepro "osu!asio_sound (select osu e
 if errorlevel 1 exit /b 1
 
 cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /Brepro /LD dllmain.cpp /link /LTCG /IMPLIB:"%OUTPUT_DIR%\asio_hook.lib" /OUT:"%OUTPUT_DIR%\osu!asio_sound.dll" "%MINHOOK_LIB%" User32.lib
+if errorlevel 1 exit /b 1
+
+cl /nologo /utf-8 /std:c++17 /EHsc /O2 /MT /Brepro asio_webui.cpp /link /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup /OUT:"%OUTPUT_DIR%\asio_webui.exe" /LIBPATH:"%FMOD_LIB_DIR%" fmod_vc.lib Ws2_32.lib Shell32.lib User32.lib Gdi32.lib Advapi32.lib Bcrypt.lib
 if errorlevel 1 exit /b 1
 
 copy /Y fmod.dll "%OUTPUT_DIR%\fmod.dll" >nul
